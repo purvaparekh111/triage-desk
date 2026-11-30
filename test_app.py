@@ -1,6 +1,6 @@
 import pytest
 from fastapi.testclient import TestClient
-import app as module
+import local_app as module
 @pytest.fixture
 def client(tmp_path,monkeypatch):
     monkeypatch.setattr(module,'DB',tmp_path/'test.db')

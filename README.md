@@ -9,11 +9,11 @@ python -m venv .venv
 # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python -m pytest -q
-uvicorn app:app --reload --port 8000
+uvicorn local_app:app --reload --port 8000
 ```
 Open http://localhost:8000 and try **Use sample**. API reference: /docs.
 
-## Architecture
+## Local SQLite architecture
 Browser (HTML/CSS/JavaScript) → FastAPI/Pydantic → local rules or optional LLM → SQLite (issue and event tables). Parameterized SQL and conditional status updates protect data integrity. Proposed → approved → resolved, or proposed → rejected. Resolution requires approval and a substantive note. Approval is workflow state, not user identity authentication.
 
 ## Optional LLM
@@ -22,4 +22,7 @@ By default the deterministic rule engine is used, and results display the mode. 
 ## Testing and deployment
 Run python -m pytest -q. GitHub Actions runs the same command. Optional Docker: docker build -t triage-desk . then docker run --rm -p 127.0.0.1:8000:8000 -v triage-data:/data -e TRIAGE_DB=/data/triage.db triage-desk.
 
-This is a single-user local demo, not a multi-tenant production service. Before public hosting add authentication, authorization, rate limits, CSRF protections where applicable, retention controls, and a durable database volume or managed database. Do not deploy SQLite to ephemeral serverless storage. No employer code, data, or documents were used. AI-assisted portfolio prototype; review and understand all code before claiming contributions. MIT license.
+This is a single-user local demo, not a multi-tenant production service. Before hosting the SQLite application publicly add authentication, authorization, rate limits, CSRF protections where applicable, retention controls, and a durable database volume or managed database. Do not deploy SQLite to ephemeral serverless storage. No employer code, data, or documents were used. AI-assisted portfolio prototype; review and understand all code before claiming contributions. MIT license.
+
+## Hosted sandbox (v0.2)
+Run `uvicorn app:app --port 8001` for the separate stateless web demo. Vercel deploys this entry point. It exposes only /api/health, /api/analyze and /api/review, never the SQLite CRUD endpoints. It does not call an LLM even when a provider key exists. Issues and review events live in localStorage (up to 50 per browser), with JSON export and clear-data controls. The backend validates the supplied state transition; the client can alter its own browser state, so this is not an authenticated workflow, tamper-proof audit log or multi-user system. Use fictional issues only. Local SQLite mode and its optional LLM integration remain available separately. The hosted and local regression suites are included in CI; live model verification remains pending.
