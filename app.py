@@ -38,3 +38,9 @@ def review(body: Review):
     before,after={'approve':('proposed','approved'),'reject':('proposed','rejected'),'resolve':('approved','resolved')}[body.action]
     if body.status!=before: raise HTTPException(409,'Invalid state transition')
     return {'status':after,'event':{'action':body.action,'created':now(),'note':body.note.strip()}}
+
+@app.get('/assets/hosted.css', include_in_schema=False)
+def stylesheet(): return FileResponse(Path(__file__).parent/'frontend'/'hosted.css', media_type='text/css')
+
+@app.get('/assets/hosted.js', include_in_schema=False)
+def javascript(): return FileResponse(Path(__file__).parent/'frontend'/'hosted.js', media_type='application/javascript')

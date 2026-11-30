@@ -20,3 +20,11 @@ def test_no_shared_api(): assert client.get('/api/issues').status_code==404
 def test_hosted_ignores_key(monkeypatch):
     monkeypatch.setenv('OPENAI_API_KEY','fake')
     assert submit().json()['analysis']['mode']=='rules'
+
+
+def test_frontend_assets():
+    html=client.get('/').text
+    for path,media in [('/assets/hosted.css','text/css'),('/assets/hosted.js','application/javascript')]:
+        assert path in html
+        response=client.get(path)
+        assert response.status_code==200 and media in response.headers['content-type'] and response.content

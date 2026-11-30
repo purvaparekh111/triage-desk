@@ -99,3 +99,9 @@ def events(id:int):
     with db() as conn:
         if not conn.execute('SELECT 1 FROM issues WHERE id=?',(id,)).fetchone(): raise HTTPException(404,'Issue not found')
         return [dict(r) for r in conn.execute('SELECT * FROM events WHERE issue_id=? ORDER BY id',(id,))]
+
+@app.get('/assets/local.css', include_in_schema=False)
+def stylesheet(): return FileResponse(Path(__file__).parent/'frontend'/'local.css', media_type='text/css')
+
+@app.get('/assets/local.js', include_in_schema=False)
+def javascript(): return FileResponse(Path(__file__).parent/'frontend'/'local.js', media_type='application/javascript')

@@ -26,3 +26,12 @@ This is a single-user local demo, not a multi-tenant production service. Before 
 
 ## Hosted sandbox (v0.2)
 Run `uvicorn app:app --port 8001` for the separate stateless web demo. Vercel deploys this entry point. It exposes only /api/health, /api/analyze and /api/review, never the SQLite CRUD endpoints. It does not call an LLM even when a provider key exists. Issues and review events live in localStorage (up to 50 per browser), with JSON export and clear-data controls. The backend validates the supplied state transition; the client can alter its own browser state, so this is not an authenticated workflow, tamper-proof audit log or multi-user system. Use fictional issues only. Local SQLite mode and its optional LLM integration remain available separately. The hosted and local regression suites are included in CI; live model verification remains pending.
+
+## Source layout
+- `app.py`: stateless hosted FastAPI entry point.
+- `local_app.py`: local FastAPI, SQLite persistence and optional LLM adapter.
+- `index.html` and `local.html`: dashboard markup for hosted and local modes.
+- `frontend/`: separate CSS stylesheets and JavaScript modules (classic scripts) for each dashboard, served by FastAPI.
+- `test_hosted.py` and `test_app.py`: API and asset regression tests.
+
+Live demo: https://triage-desk-purvaparekh111-1360.vercel.app

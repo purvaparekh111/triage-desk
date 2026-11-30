@@ -33,3 +33,11 @@ def test_provider_failure(client,monkeypatch):
     def fail(*a,**kw): raise httpx.ConnectError('offline')
     monkeypatch.setattr(module.httpx,'post',fail)
     assert issue(client).json()['analysis']['mode']=='rules-fallback'
+
+
+def test_frontend_assets(client):
+    html=client.get('/').text
+    for path,media in [('/assets/local.css','text/css'),('/assets/local.js','application/javascript')]:
+        assert path in html
+        response=client.get(path)
+        assert response.status_code==200 and media in response.headers['content-type'] and response.content
